@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Orsted ERP Full System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+<style>
+    body { margin:0; font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #fff; padding: 20px; }
+    .logo-container { text-align: center; margin-top: 100px; animation: fadeIn 2s; }
+    .logo { width: 220px; animation: pulse 2s infinite; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    #login-screen, #app { display: none; max-width: 950px; margin: 20px auto; background: #1e293b; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+    #login-screen { max-width: 400px; text-align: center; margin-top: 80px; }
+    .nav { display: flex; justify-content: center; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
+    .nav button { padding: 12px 25px; border-radius: 8px; border: none; cursor: pointer; background: #334155; color: #fff; font-weight: bold; }
+    .nav button.active { background: #38bdf8; color: #000; }
+    .section { display: none; }
+    .section.active { display: block; }
+    input, select, button { width: 100%; padding: 10px; margin: 5px 0; border-radius: 8px; border: none; box-sizing: border-box; }
+    #quotation { background: #fff; color: #000; padding: 30px; border-radius: 10px; border: 2px solid #003366; }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #003366; padding-bottom: 15px; }
+    .client-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    .client-table td { padding: 8px; border: 1px solid #aaa; }
+    .client-table input { width: 100%; border: none; background: transparent; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th { background: #003366; color: white; padding: 10px; border: 1px solid #000; font-size: 13px; }
+    td { border: 1px solid #000; padding: 5px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div id="logo-screen" class="logo-container">
+    <img class="logo" src="https://lh3.googleusercontent.com/d/1RuHxiX3IXpN2hoy9_eIpA4eCuSfhyQNi">
+    <h3>جاري تحميل النظام...</h3>
+</div>
+
+<div id="login-screen">
+    <h3>تسجيل الدخول - Orsted</h3>
+    <input id="user" placeholder="اسم المستخدم">
+    <input id="pass" type="password" placeholder="كلمة المرور">
+    <button onclick="login()" style="background:#38bdf8;">دخول النظام</button>
+</div>
+
+<div id="app">
+    <div class="nav">
+        <button onclick="show('clients',this)">👥 العملاء</button>
+        <button onclick="show('suppliers',this)">🏭 الموردين</button>
+        <button onclick="show('offers',this)" class="active">📑 عرض السعر</button>
+        <button onclick="show('files',this)">📁 الملفات</button>
+    </div>
+
+    <div id="clients" class="section">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <input id="cname" placeholder="اسم العميل"> <input id="ccomp" placeholder="الشركة">
+            <input id="cphone" placeholder="التليفون"> <input id="cemail" placeholder="الإيميل">
+            <input id="caddr" placeholder="العنوان"> <input id="ctax" placeholder="السجل الضريبي">
+            <input id="ccomm" placeholder="السجل التجاري">
+        </div>
+        <button onclick="addClient()" style="background:#22c55e;">➕ حفظ العميل للشيت</button>
+        <button onclick="window.open('https://docs.google.com/spreadsheets/d/1YNXRjxkepcRjs1pXNE_AilCqnCw4iZxXrBdxdaseezw/edit','_blank')" style="background:#3b82f6;">📊 فتح شيت العملاء</button>
+        <button onclick="show('offers', document.querySelectorAll('.nav button')[2])" style="background:#eab308;">➡️ الذهاب لعرض السعر</button>
+    </div>
+
+    <div id="suppliers" class="section">
+        <input id="sname" placeholder="اسم المورد"> <input id="sphone" placeholder="التليفون">
+        <button onclick="addSupplier()" style="background:#eab308;">➕ إضافة مورد</button>
+    </div>
+
+    <div id="offers" class="section active">
+        <div id="quotation">
+            <div class="header">
+                <img src="https://lh3.googleusercontent.com/d/1RuHxiX3IXpN2hoy9_eIpA4eCuSfhyQNi" style="width:120px;">
+                <h1>Orsted Egypt</h1>
+            </div>
+            <table class="client-table">
+                <tr><td>الاسم: <input type="text"></td><td>الشركة: <input type="text"></td></tr>
+                <tr><td>التليفون: <input type="text"></td><td>العنوان: <input type="text"></td></tr>
+                <tr><td>سجل ضريبي: <input type="text"></td><td>سجل تجاري: <input type="text"></td></tr>
+            </table>
+            <table>
+                <thead><tr><th>صورة</th><th>الكود</th><th>المواصفات</th><th>اللون</th><th>العرض</th><th>الارتفاع</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+                <tbody id="tbody"></tbody>
+            </table>
+            <button onclick="addRow()" style="background:#003366; color:white;">+ إضافة منتج</button>
+            <div style="margin-top:20px;">
+                <p><strong>Prepared by: مريم حسام</strong></p>
+                <div style="border:1px solid #000; width:200px; height:40px;"></div>
+            </div>
+            <button onclick="generatePDF()" style="background:green; color:white;">📥 تحميل PDF</button>
+        </div>
+    </div>
+
+    <div id="files" class="section">
+        <button onclick="window.open('https://drive.google.com/drive/folders/1uRlnKoTLFl4I-_65XBZqaU32yvZkonvJ','_blank')">📁 مجلد Google Drive</button>
+    </div>
+</div>
+
+<datalist id="codes">
+    <option value="ARS-46-C-M"><option value="ARS-55-C-M"><option value="ARS-58-C-M"><option value="ARS-58-C-H"><option value="ASS-55-C"><option value="ARS-40-C"><option value="ARS-55-C2">
+</datalist>
+
+<script>
+    const fullData = { "ARS-46-C-M": "Aluminium 46mm, 2.5kg", "ARS-55-C-M": "Aluminium 55mm, 2.8kg", "ARS-58-C-M": "Aluminium 58mm, 2.7kg", "ARS-58-C-H": "Aluminium 58mm, 3.5kg", "ASS-55-C": "Aluminium 55mm, 9.8kg", "ARS-40-C": "Aluminium 40mm, 2.5kg", "ARS-55-C2": "Aluminium 55mm, 2.5kg" };
+    
+    setTimeout(()=>{ document.getElementById('logo-screen').style.display='none'; document.getElementById('login-screen').style.display='block'; }, 2500);
+    function login(){ if(document.getElementById('user').value=="admin") { document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display='block'; } }
+    function show(id, btn){ document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active')); document.getElementById(id).classList.add('active'); if(btn) btn.classList.add('active'); }
+    
+    function addRow() {
+        let row = `<tr>
+            <td><input type="file" style="width:50px"></td>
+            <td><input list="codes" onchange="upd(this)"></td>
+            <td><input class="specs"></td>
+            <td><select><option>White 9010</option><option>Beige 1013</option><option>Brown 1015</option><option>Silver 9001</option><option>Black 9005</option><option>Wood finish</option></select></td>
+            <td><input type="number" style="width:50px"></td><td><input type="number" style="width:50px"></td><td><input type="number" style="width:50px"></td><td><input type="number" style="width:60px"></td><td><input type="number" style="width:60px"></td>
+        </tr>`;
+        document.getElementById("tbody").insertAdjacentHTML('beforeend', row);
+    }
+    
+    function upd(el) { el.parentElement.nextElementSibling.querySelector('input').value = fullData[el.value] || ""; }
+    function generatePDF() { html2pdf(document.getElementById('quotation'), { filename: 'Orsted_Quotation.pdf' }); }
+    
+    function addClient(){ 
+        let obj = {n:cname.value, c:ccomp.value, p:cphone.value, e:cemail.value, a:caddr.value, tx:ctax.value, tc:ccomm.value};
+        fetch("https://script.google.com/macros/s/AKfycbxbB6_B3cjnBSvg6hfm2aQq-dVg6M6WqNk0Lq60Y7c8TfUEHkzhIIY4HhhA0U6dVgE2/exec", {method:"POST", mode:"no-cors", body:JSON.stringify(obj)});
+        alert("تم الحفظ في الشيت!");
+    }
+    function addSupplier(){ alert("تم إضافة المورد!"); }
+</script>
+</body>
+</html>
